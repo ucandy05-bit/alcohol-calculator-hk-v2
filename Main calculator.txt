@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alcohol Unit Calculator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 20px;
+      background-color: #f4f6f9;
+      color: #1e293b;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 420px;
+      padding: 28px 24px;
+      border-radius: 18px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.07);
+    }
+    .org-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #2563eb;
+      background: #eff6ff;
+      padding: 5px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-size: 24px;
+      margin: 0 0 8px 0;
+      color: #0f172a;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: #64748b;
+      margin: 0 0 22px 0;
+      line-height: 1.4;
+    }
+    .presets-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .preset-btn {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .preset-btn:active {
+      background: #e2e8f0;
+      transform: scale(0.98);
+    }
+    .input-group {
+      margin-bottom: 18px;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+    input[type="number"] {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 18px;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input[type="number"]:focus {
+      border-color: #2563eb;
+    }
+    .result-box {
+      margin-top: 24px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 22px;
+      border-radius: 14px;
+      text-align: center;
+    }
+    .result-label {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+    .result-number {
+      font-size: 44px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: #38bdf8;
+    }
+    .result-sub {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-top: 8px;
+    }
+    .footer-note {
+      margin-top: 18px;
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.45;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <!-- EDIT YOUR ORGANIZATION NAME BELOW -->
+    <div class="org-tag">[ORGANIZATION NAME]</div>
+
+    <h1>Alcohol Unit Calculator</h1>
+    <p class="subtitle">Enter your drink's volume and alcohol percentage (ABV) to see how many standard units you are drinking.</p>
+
+    <span class="presets-label">Quick-fill common drink sizes:</span>
+    <div class="presets">
+      <button type="button" class="preset-btn" onclick="setPreset(330, 5)">Beer Can<br>330ml · 5%</button>
+      <button type="button" class="preset-btn" onclick="setPreset(175, 12)">Wine Glass<br>175ml · 12%</button>
+      <button type="button" class="preset-btn" onclick="setPreset(30, 40)">Spirits Shot<br>30ml · 40%</button>
+    </div>
+
+    <div class="input-group">
+      <label for="volume">Drink Volume (ml)</label>
+      <input type="number" id="volume" inputmode="decimal" placeholder="e.g. 330" min="0" step="any" oninput="calculateUnits()" />
+    </div>
+
+    <div class="input-group">
+      <label for="abv">Alcohol Percentage / ABV (%)</label>
+      <input type="number" id="abv" inputmode="decimal" placeholder="e.g. 5" min="0" max="100" step="any" oninput="calculateUnits()" />
+    </div>
+
+    <div class="result-box">
+      <div class="result-label">Total Alcohol Units</div>
+      <div class="result-number" id="units">0.0</div>
+      <div class="result-sub" id="grams">0.0 g of pure alcohol</div>
+    </div>
+
+    <p class="footer-note">
+      Calculated using the Hong Kong Department of Health standard:<br>
+      <strong>1 alcohol unit = 10 grams of pure alcohol</strong>.
+    </p>
+  </div>
+
+  <script>
+    function setPreset(vol, abv) {
+      document.getElementById("volume").value = vol;
+      document.getElementById("abv").value = abv;
+      calculateUnits();
+    }
+
+    function calculateUnits() {
+      const volume = parseFloat(document.getElementById("volume").value);
+      const abv = parseFloat(document.getElementById("abv").value);
+
+      if (isNaN(volume) || isNaN(abv) || volume < 0 || abv < 0) {
+        document.getElementById("units").textContent = "0.0";
+        document.getElementById("grams").textContent = "0.0 g of pure alcohol";
+        return;
+      }
+
+      // Specific gravity of ethanol is ~0.789 g/ml
+      // Grams of pure alcohol = Volume (ml) * (ABV / 100) * 0.789
+      // 1 HK alcohol unit = 10g of pure alcohol
+      const pureAlcoholGrams = volume * (abv / 100) * 0.789;
+      const units = pureAlcoholGrams / 10;
+
+      document.getElementById("units").textContent = units.toFixed(1);
+      document.getElementById("grams").textContent = pureAlcoholGrams.toFixed(1) + " g of pure alcohol";
+    }
+  </script>
+
+</body>
+</html>
